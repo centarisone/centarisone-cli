@@ -1,0 +1,51 @@
+name: codegen
+
+# The OpenAPI hub fans out `openapi-updated` after a contract change.
+# `go get @latest` fails until the Go SDK repository is pushed.
+on:
+  repository_dispatch:
+    types: [openapi-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codegen
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Update the Go SDK
+        run: |
+          go get github.com/centarisone/centarisone-go@latest
+          go mod tidy
+
+      - name: Test
+        run: go test ./...
+
+      - name: Mint an app token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.CENTARIS_CLIENT_ID }}
+          private-key: ${{ secrets.CENTARIS_APP_PRIVATE_KEY }}
+
+      - name: Open or update the sync pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          base: main
+          branch: chore/codegen-sync
+          delete-branch: true
+          title: "feat(cli): sync CLI with latest Go SDK"
+          commit-message: "feat(cli): sync CLI with latest Go SDK"
