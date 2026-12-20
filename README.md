@@ -44,7 +44,7 @@ Environment variables override the file: `CENTARIS_API_KEY`,
 `CENTARIS_BASE_URL`, `CENTARIS_WEBHOOK_SECRET`.
 
 ```sh
-centaris login --profile local --api-key co_test_example --webhook-secret whsec_example
+centaris login --profile local --api-key sk_test_example --webhook-secret whsec_example
 centaris config set --profile default --base-url https://api.centarisone.com
 ```
 

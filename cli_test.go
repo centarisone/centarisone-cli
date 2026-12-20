@@ -72,7 +72,7 @@ func TestLoginWritesLocalProfile(t *testing.T) {
 	root.SetArgs([]string{
 		"login",
 		"--profile", "local",
-		"--api-key", "co_test_123",
+		"--api-key", "sk_test_123",
 		"--webhook-secret", "whsec_test",
 	})
 	if err := root.Execute(); err != nil {
@@ -96,7 +96,7 @@ func TestLoginWritesLocalProfile(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := file["local"]
-	if got.APIKey != "co_test_123" || got.WebhookSecret != "whsec_test" {
+	if got.APIKey != "sk_test_123" || got.WebhookSecret != "whsec_test" {
 		t.Fatalf("profile = %+v", got)
 	}
 	if got.BaseURL != localBaseURL {
@@ -108,7 +108,7 @@ func TestConfigSetDefaultsProductionURL(t *testing.T) {
 	root, _ := newTestRoot(t)
 	root.SetArgs([]string{
 		"config", "set",
-		"--api-key", "co_test_123",
+		"--api-key", "sk_test_123",
 		"--webhook-secret", "whsec_test",
 	})
 	if err := root.Execute(); err != nil {
@@ -128,7 +128,7 @@ func TestExplicitBaseURLWins(t *testing.T) {
 	root.SetArgs([]string{
 		"login",
 		"--profile", "local",
-		"--api-key", "co_test_123",
+		"--api-key", "sk_test_123",
 		"--webhook-secret", "whsec_test",
 		"--base-url", "https://example.test",
 	})
@@ -148,14 +148,14 @@ func TestEnvOverridesProfile(t *testing.T) {
 	root, _ := newTestRoot(t)
 	root.SetArgs([]string{
 		"login",
-		"--api-key", "co_test_file",
+		"--api-key", "sk_test_file",
 		"--webhook-secret", "whsec_file",
 		"--base-url", "http://127.0.0.1:9",
 	})
 	if err := root.Execute(); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("CENTARIS_API_KEY", "co_test_env")
+	t.Setenv("CENTARIS_API_KEY", "sk_test_env")
 	t.Setenv("CENTARIS_BASE_URL", "http://127.0.0.1:20010")
 	t.Setenv("CENTARIS_WEBHOOK_SECRET", "whsec_env")
 
@@ -163,7 +163,7 @@ func TestEnvOverridesProfile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.APIKey != "co_test_env" || got.WebhookSecret != "whsec_env" || got.BaseURL != "http://127.0.0.1:20010" {
+	if got.APIKey != "sk_test_env" || got.WebhookSecret != "whsec_env" || got.BaseURL != "http://127.0.0.1:20010" {
 		t.Fatalf("resolved = %+v", got)
 	}
 }
@@ -199,7 +199,7 @@ func TestTriggerConstructEvent(t *testing.T) {
 		t.Fatalf("signature = %q", gotHeader)
 	}
 
-	client := centarisone.NewClient("co_test_123")
+	client := centarisone.NewClient("sk_test_123")
 	event, err := client.Webhooks.ConstructEvent(gotBody, gotHeader, secret)
 	if err != nil {
 		t.Fatalf("ConstructEvent: %v", err)
@@ -274,7 +274,7 @@ func TestStatusPrintsSession(t *testing.T) {
 		if r.URL.Path != "/v1/auth/session" {
 			t.Errorf("path = %s", r.URL.Path)
 		}
-		if r.Header.Get("Authorization") != "Bearer co_test_123" {
+		if r.Header.Get("Authorization") != "Bearer sk_test_123" {
 			t.Errorf("Authorization = %s", r.Header.Get("Authorization"))
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -287,7 +287,7 @@ func TestStatusPrintsSession(t *testing.T) {
 	defer server.Close()
 
 	root, buf := newTestRoot(t)
-	t.Setenv("CENTARIS_API_KEY", "co_test_123")
+	t.Setenv("CENTARIS_API_KEY", "sk_test_123")
 	t.Setenv("CENTARIS_BASE_URL", server.URL)
 	root.SetArgs([]string{"status"})
 	if err := root.Execute(); err != nil {
@@ -313,7 +313,7 @@ func TestStatusPrintsAPIError(t *testing.T) {
 	defer server.Close()
 
 	root, buf := newTestRoot(t)
-	t.Setenv("CENTARIS_API_KEY", "co_test_bad")
+	t.Setenv("CENTARIS_API_KEY", "sk_test_bad")
 	t.Setenv("CENTARIS_BASE_URL", server.URL)
 	root.SetArgs([]string{"status"})
 	err := root.Execute()

@@ -131,7 +131,7 @@ func firstNonEmpty(values ...string) string {
 }
 
 func addCredentialFlags(cmd *cobra.Command) {
-	cmd.Flags().String("api-key", "", "API key (co_test_ or co_live_)")
+	cmd.Flags().String("api-key", "", "Secret API key (sk_test_ or sk_live_)")
 	cmd.Flags().String("webhook-secret", "", "webhook signing secret (whsec_)")
 	cmd.Flags().String("base-url", "", "API base URL")
 }
