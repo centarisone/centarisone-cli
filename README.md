@@ -18,7 +18,7 @@ Remove that `replace` before `gas push cli`, after `gas push go sdk`.
 
 ## Requirements
 
-- Go 1.27.4 (pinned in `go.mod`)
+- Go 1.27.5 (pinned in `go.mod`)
 - The Go SDK checked out next door at `../centarisone-go`
 
 ## Profiles

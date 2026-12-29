@@ -1,6 +1,6 @@
 module github.com/centarisone/centarisone-cli
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/centarisone/centarisone-go v0.0.0
@@ -10,6 +10,7 @@ require (
 
 require (
 	github.com/apapsch/go-jsonmerge/v2 v2.0.0 // indirect
+	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/oapi-codegen/runtime v1.10.0 // indirect
