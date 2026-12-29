@@ -13,13 +13,13 @@ import (
 	"strings"
 	"time"
 
+	"github.com/centarisone/centarisone-go"
 	"github.com/spf13/cobra"
 )
 
 const (
 	fixtureEventID   = "evt_01example"
 	fixtureSessionID = "ses_01example"
-	fixtureEmail     = "user@example.com"
 	signatureHeader  = "Centaris-Signature"
 )
 
@@ -90,29 +90,20 @@ func knownEvent(eventType string) bool {
 }
 
 type fixture struct {
-	ID   string      `json:"id"`
-	Type string      `json:"type"`
-	Data sessionBody `json:"data"`
-}
-
-type sessionBody struct {
-	Object    string `json:"object"`
-	ID        string `json:"id"`
-	Email     string `json:"email"`
-	CreatedAt string `json:"created_at"`
-	ExpiresAt string `json:"expires_at"`
+	ID   string              `json:"id"`
+	Type string              `json:"type"`
+	Data centarisone.Session `json:"data"`
 }
 
 func fixtureBody(eventType string) ([]byte, error) {
 	body, err := json.Marshal(fixture{
 		ID:   fixtureEventID,
 		Type: eventType,
-		Data: sessionBody{
-			Object:    "session",
-			ID:        fixtureSessionID,
-			Email:     fixtureEmail,
-			CreatedAt: "2026-12-10T00:00:00Z",
-			ExpiresAt: "2026-12-11T00:00:00Z",
+		Data: centarisone.Session{
+			Object:      "session",
+			ID:          fixtureSessionID,
+			Environment: "test",
+			CreatedAt:   time.Date(2026, 12, 10, 0, 0, 0, 0, time.UTC),
 		},
 	})
 	if err != nil {

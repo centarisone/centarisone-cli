@@ -207,10 +207,7 @@ func TestTriggerConstructEvent(t *testing.T) {
 	if event.ID != fixtureEventID || event.Type != "session.revoked" {
 		t.Fatalf("event = %+v", event)
 	}
-	if !strings.Contains(string(event.Data), `"id":"ses_01example"`) {
-		t.Fatalf("data = %s", event.Data)
-	}
-	if !strings.Contains(string(event.Data), `"object":"session"`) {
+	if string(event.Data) != `{"object":"session","id":"ses_01example","environment":"test","created_at":"2026-12-10T00:00:00Z"}` {
 		t.Fatalf("data = %s", event.Data)
 	}
 }
@@ -281,7 +278,8 @@ func TestStatusPrintsSession(t *testing.T) {
 		_, _ = w.Write([]byte(`{
 			"object": "session",
 			"id": "ses_01example",
-			"email": "user@example.com"
+			"environment": "test",
+			"created_at": "2026-12-10T00:00:00Z"
 		}`))
 	}))
 	defer server.Close()
@@ -293,7 +291,7 @@ func TestStatusPrintsSession(t *testing.T) {
 	if err := root.Execute(); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(buf.String(), "ses_01example") || !strings.Contains(buf.String(), "user@example.com") {
+	if buf.String() != "ses_01example test\n" {
 		t.Fatalf("output = %q", buf.String())
 	}
 }
@@ -303,7 +301,7 @@ func TestStatusPrintsAPIError(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnauthorized)
 		_, _ = w.Write([]byte(`{
-			"type": "invalid_request_error",
+			"type": "authentication_error",
 			"code": "unauthorized",
 			"message": "The bearer token is missing or not valid.",
 			"param": null,
@@ -322,7 +320,7 @@ func TestStatusPrintsAPIError(t *testing.T) {
 	}
 	text := err.Error() + buf.String()
 	for _, part := range []string{
-		"type=invalid_request_error",
+		"type=authentication_error",
 		"code=unauthorized",
 		"request_id=req_01example",
 		"status=401",

@@ -36,9 +36,7 @@ Do not commit it. It holds the API key and webhook secret.
 | `local` | `http://127.0.0.1:20010` |
 | any other name, including `default` | `https://api.centarisone.com` |
 
-`20010` is the local core listen port. `GET /v1/auth/session` is still absent
-there, so `centaris status` against that port can return 404 until the core
-serves the path.
+`20010` is the port of a local core.
 
 Environment variables override the file: `CENTARIS_API_KEY`,
 `CENTARIS_BASE_URL`, `CENTARIS_WEBHOOK_SECRET`.
@@ -50,7 +48,8 @@ centaris config set --profile default --base-url https://api.centarisone.com
 
 ## Commands
 
-`centaris status` calls `Auth.GetSession` and prints the session id and email.
+`centaris status` calls `Auth.GetSession` and prints the session id
+and the environment, `test` or `live`.
 An API error prints the `centarisone.Error` fields (`type`, `code`, `message`,
 `param`, `request_id`, `status`).
 

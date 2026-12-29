@@ -12,10 +12,8 @@ func newStatusCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "status",
 		Short: "Print the session for the current API key",
-		Long: `Call GET /v1/auth/session and print the session id and email.
-
-A local core on port 20010 can answer 404 until that path exists. The command
-prints the API error fields in that case.`,
+		Long: `Call GET /v1/auth/session and print the session id and the environment,
+test or live. When the API refuses the key, the command prints the error fields.`,
 		RunE: runStatus,
 	}
 }
@@ -43,6 +41,6 @@ func runStatus(cmd *cobra.Command, _ []string) error {
 		}
 		return err
 	}
-	fmt.Fprintf(cmd.OutOrStdout(), "%s %s\n", session.ID, session.Email)
+	fmt.Fprintf(cmd.OutOrStdout(), "%s %s\n", session.ID, session.Environment)
 	return nil
 }
