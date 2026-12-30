@@ -61,6 +61,9 @@ go build -o centarisone .
 ./centarisone --help
 ```
 
+`.github/workflows/ci.yml` runs `gofmt`, `go vet` and `go test -race` on a pull request and on `main`.
+It fails while `go.mod` has the `replace`, because CI has no sibling checkout.
+
 `.github/workflows/codegen.yml` updates the Go SDK on an `openapi-updated`
 dispatch. Do not run it until `gas push go sdk`: `go get @latest` fails while
 that GitHub repository is empty. `.github/workflows/release.yml` is release-please
