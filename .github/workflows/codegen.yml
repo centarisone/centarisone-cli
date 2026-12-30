@@ -15,8 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  sync:
+  generate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,7 +26,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-          cache: true
+          cache: false
 
       - name: Update the Go SDK
         run: |
@@ -35,7 +36,35 @@ jobs:
       - name: Test
         run: go test ./...
 
-      # Minted last, so no generated or tested code runs while the token exists.
+      - name: Write the change as a patch
+        run: |
+          git add --all
+          git diff --cached --binary > "$RUNNER_TEMP/sync.patch"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sync-patch
+          path: ${{ runner.temp }}/sync.patch
+          retention-days: 1
+
+  # A runner of its own, so no dependency code runs next to the private key.
+  open-pull-request:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sync-patch
+          path: ${{ runner.temp }}
+
+      - name: Apply the patch
+        run: git apply --allow-empty "$RUNNER_TEMP/sync.patch"
+
       - name: Mint an app token
         id: app-token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
@@ -54,3 +83,6 @@ jobs:
           delete-branch: true
           title: "feat(cli): sync CLI with latest Go SDK"
           commit-message: "feat(cli): sync CLI with latest Go SDK"
+          add-paths: |
+            go.mod
+            go.sum
