@@ -17,7 +17,7 @@ func newLoginCmd() *cobra.Command {
 		Short: "Store a service account in a profile",
 		Long: `Store the issuer, client ID and client secret of a service account in a profile.
 
-The secret comes from CENTARISONE_CLIENT_SECRET, or else from standard input.
+The secret comes from standard input or from CENTARISONE_CLIENT_SECRET.
 There is no flag for it, because a flag stays in the history of the shell.`,
 		Example: "  pbpaste | centarisone login --issuer https://auth.example.com --client-id 1234567890123456-abc.apps.example.com",
 		Args:    cobra.NoArgs,
@@ -60,13 +60,25 @@ func runLogin(cmd *cobra.Command, _ []string) error {
 }
 
 func readSecret(input io.Reader) (string, error) {
-	if secret := os.Getenv(clientSecretVariable); secret != "" {
-		return secret, nil
+	fromEnvironment := os.Getenv(clientSecretVariable)
+	piped, err := readPiped(input)
+	switch {
+	case err != nil:
+		return "", err
+	case piped != "" && fromEnvironment != "" && piped != fromEnvironment:
+		return "", fmt.Errorf("standard input and %s hold different secrets; unset the variable or pipe nothing", clientSecretVariable)
+	case piped == "" && fromEnvironment == "":
+		return "", fmt.Errorf("the client secret is missing; set %s or pipe the secret to this command", clientSecretVariable)
+	case piped != "":
+		return piped, nil
 	}
-	missing := fmt.Errorf("the client secret is missing; set %s or pipe the secret to this command", clientSecretVariable)
+	return fromEnvironment, nil
+}
+
+func readPiped(input io.Reader) (string, error) {
 	if file, ok := input.(*os.File); ok {
 		if info, err := file.Stat(); err != nil || info.Mode()&os.ModeCharDevice != 0 {
-			return "", missing
+			return "", nil
 		}
 	}
 	raw, err := io.ReadAll(io.LimitReader(input, maxSecret+1))
@@ -76,11 +88,7 @@ func readSecret(input io.Reader) (string, error) {
 	if len(raw) > maxSecret {
 		return "", errors.New("standard input is too long for a client secret")
 	}
-	secret := strings.TrimSpace(string(raw))
-	if secret == "" {
-		return "", missing
-	}
-	return secret, nil
+	return strings.TrimSpace(string(raw)), nil
 }
 
 // A client ID starts with the project number.

@@ -31,7 +31,8 @@ centarisone status
 ```
 
 `centarisone login` stores the issuer, client ID and client secret in a profile. It sends nothing. The
-secret comes from `CENTARISONE_CLIENT_SECRET`, or else from standard input. There is no flag for it,
+secret comes from standard input or from `CENTARISONE_CLIENT_SECRET`. When both hold one and they
+differ, `login` stops. There is no flag for it,
 because a flag stays in the history of the shell. The profile `local` uses `http://127.0.0.1:20010`, a
 core on this machine, when `--issuer` is omitted.
 

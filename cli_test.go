@@ -144,6 +144,19 @@ func TestLoginTakesTheSecretFromTheEnvironment(t *testing.T) {
 	}
 }
 
+func TestLoginRefusesTwoDifferentSecrets(t *testing.T) {
+	root, buf := newTestRoot(t)
+	t.Setenv(clientSecretVariable, "secret-of-another-instance")
+	root.SetIn(strings.NewReader(testSecret))
+	err := run(t, root, "login", "--issuer", "https://auth.example.test", "--client-id", testClientID)
+	if err == nil || !strings.Contains(err.Error(), "different secrets") || strings.Contains(err.Error()+buf.String(), testSecret) {
+		t.Fatalf("error = %v", err)
+	}
+	if storedProfile(t, "default") != (profile{}) {
+		t.Fatal("a profile was saved")
+	}
+}
+
 func TestLoginRefusesWhatCannotWork(t *testing.T) {
 	good := []string{"--issuer", "https://auth.example.test", "--client-id", testClientID}
 	for name, test := range map[string]struct {
