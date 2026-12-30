@@ -83,7 +83,7 @@ func readSecret(input io.Reader) (string, error) {
 	return secret, nil
 }
 
-// serviceClient takes the project number from the client ID, which starts with it.
+// A client ID starts with the project number.
 func serviceClient(account profile) (*centarisone.ServiceClient, error) {
 	project, _, found := strings.Cut(account.ClientID, "-")
 	if !found {

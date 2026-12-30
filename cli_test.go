@@ -206,12 +206,11 @@ func TestStatusSaysWhatToDoWithoutASignIn(t *testing.T) {
 		t.Fatalf("error = %v", err)
 	}
 	writeConfig(t, "[default]\napi_key = 'sk_test_old'\n")
-	if err := run(t, root, "status"); err == nil || !strings.Contains(err.Error(), "no longer accepts") || strings.Contains(err.Error(), "sk_test_old") {
+	if err := run(t, root, "status"); err == nil || !strings.Contains(err.Error(), "no longer uses") || strings.Contains(err.Error(), "sk_test_old") {
 		t.Fatalf("error = %v", err)
 	}
 }
 
-// standInIssuer answers discovery, keys and the token endpoint of CentarisOne.
 type standInIssuer struct {
 	*httptest.Server
 	refusal string

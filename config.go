@@ -106,8 +106,7 @@ func writeAll(file map[string]profile) error {
 	return nil
 }
 
-// resolve takes all three settings from the environment or all three from the profile.
-// Mixing them could send the secret of one instance to another.
+// Mixing environment and profile could send the secret of one instance to another.
 func resolve(name string) (profile, error) {
 	fromEnvironment := profile{
 		Issuer:       os.Getenv(issuerVariable),
@@ -129,7 +128,7 @@ func resolve(name string) (profile, error) {
 	case stored.complete():
 		return stored, nil
 	case stored.APIKey != "":
-		return profile{}, fmt.Errorf("profile %s has an API key, which CentarisOne no longer accepts; run centarisone login --profile %s with a client ID and secret", name, name)
+		return profile{}, fmt.Errorf("profile %s has an API key, which this CLI no longer uses; run centarisone login --profile %s with a client ID and secret", name, name)
 	default:
 		return profile{}, fmt.Errorf("profile %s has no sign-in; run centarisone login --profile %s", name, name)
 	}

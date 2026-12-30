@@ -1,6 +1,6 @@
 # CentarisOne CLI
 
-`centarisone` talks to the CentarisOne API from a terminal. It uses
+`centarisone` signs in to CentarisOne as a service account from a terminal, and checks that sign-in. It uses
 `github.com/centarisone/centarisone-go`.
 
 ## Status
@@ -47,8 +47,9 @@ secret in plain text.
 
 `CENTARISONE_ISSUER`, `CENTARISONE_CLIENT_ID` and `CENTARISONE_CLIENT_SECRET` together replace the
 profile. With only some of them set, `status` stops, so that a secret never goes to another issuer.
+After a `login` with an exported `CENTARISONE_CLIENT_SECRET`, unset it.
 
-CentarisOne no longer accepts API keys. A profile that has one asks for a new `centarisone login`.
+This CLI no longer uses API keys. A profile that has one asks for a new `centarisone login`.
 
 ## Checks
 
