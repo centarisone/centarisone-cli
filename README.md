@@ -21,47 +21,34 @@ Remove that `replace` before `gas push cli`, after `gas push go sdk`.
 - Go 1.27.5 (pinned in `go.mod`)
 - The Go SDK checked out next door at `../centarisone-go`
 
-## Profiles
+## Sign in
 
-`centarisone login` and `centarisone config set` take `--api-key`, `--webhook-secret`,
-`--base-url`, and `--profile`. They write those values into the config file.
-Tests and scripts pass flags. The commands do not open a terminal prompt.
-
-The file is `$XDG_CONFIG_HOME/centarisone/config.toml` when `XDG_CONFIG_HOME` is
-set, otherwise `$HOME/.config/centarisone/config.toml`. The file mode is `0600`.
-Do not commit it. It holds the API key and webhook secret.
-
-| Profile | Base URL when `--base-url` is omitted |
-| --- | --- |
-| `local` | `http://127.0.0.1:20010` |
-| any other name, including `default` | `https://api.centarisone.com` |
-
-`20010` is the port of a local core.
-
-Environment variables override the file: `CENTARIS_API_KEY`,
-`CENTARIS_BASE_URL`, `CENTARIS_WEBHOOK_SECRET`.
+The CLI works as a service account: a confidential application in CentarisOne with a service account.
 
 ```sh
-centarisone login --profile local --api-key sk_test_example --webhook-secret whsec_example
-centarisone config set --profile default --base-url https://api.centarisone.com
+pbpaste | centarisone login --issuer https://auth.example.com --client-id <client ID>
+centarisone status
 ```
 
-## Commands
+`centarisone login` stores the issuer, client ID and client secret in a profile. It sends nothing. The
+secret comes from `CENTARISONE_CLIENT_SECRET`, or else from standard input. There is no flag for it,
+because a flag stays in the history of the shell. The profile `local` uses `http://127.0.0.1:20010`, a
+core on this machine, when `--issuer` is omitted.
 
-`centarisone status` calls `Auth.GetSession` and prints the session id
-and the environment, `test` or `live`.
-An API error prints the `centarisone.Error` fields (`type`, `code`, `message`,
-`param`, `request_id`, `status`).
+`centarisone status` gets a token, checks it, and prints the client ID, the project number and when the
+token expires. It never prints the token.
 
-`centarisone trigger <event_type> --forward-to <url>` POSTs a fixture event.
-V1 types are `session.created` and `session.revoked`. The body has `id`,
-`type`, and `data` (a session object). The `Centaris-Signature` header is
-`t=<unix>,v1=<hex>`, HMAC-SHA256 of `<unix>.<raw body>` with the webhook secret.
+## Profiles
 
-`centarisone listen` and `centarisone sso verify-token` wait for hub paths. The hub
-has no event stream, and the Go SDK and hub have no SSO JWT verify. Both
-commands exit non-zero. `listen` returns before any network call.
-`verify-token` returns before it reads the token.
+`--profile <name>` picks a profile; without it the name is `default`. The file is
+`$XDG_CONFIG_HOME/centarisone/config.toml` when `XDG_CONFIG_HOME` is set, otherwise
+`$HOME/.config/centarisone/config.toml`. The file mode is `0600`. Do not commit it. It holds the client
+secret in plain text.
+
+`CENTARISONE_ISSUER`, `CENTARISONE_CLIENT_ID` and `CENTARISONE_CLIENT_SECRET` together replace the
+profile. With only some of them set, `status` stops, so that a secret never goes to another issuer.
+
+CentarisOne no longer accepts API keys. A profile that has one asks for a new `centarisone login`.
 
 ## Checks
 

@@ -8,25 +8,23 @@ import (
 	"path/filepath"
 
 	"github.com/pelletier/go-toml/v2"
-	"github.com/spf13/cobra"
 )
 
 const (
-	productionBaseURL = "https://api.centarisone.com"
-	localBaseURL      = "http://127.0.0.1:20010"
+	localIssuer = "http://127.0.0.1:20010"
+
+	issuerVariable       = "CENTARISONE_ISSUER"
+	clientIDVariable     = "CENTARISONE_CLIENT_ID"
+	clientSecretVariable = "CENTARISONE_CLIENT_SECRET"
+
+	maxSecret = 4 << 10
 )
 
 type profile struct {
-	APIKey        string `toml:"api_key"`
-	WebhookSecret string `toml:"webhook_secret"`
-	BaseURL       string `toml:"base_url"`
-}
-
-func defaultBaseURL(name string) string {
-	if name == "local" {
-		return localBaseURL
-	}
-	return productionBaseURL
+	Issuer       string `toml:"issuer,omitempty"`
+	ClientID     string `toml:"client_id,omitempty"`
+	ClientSecret string `toml:"client_secret,omitempty"`
+	APIKey       string `toml:"api_key,omitempty"`
 }
 
 func configPath() (string, error) {
@@ -108,56 +106,35 @@ func writeAll(file map[string]profile) error {
 	return nil
 }
 
+// resolve takes all three settings from the environment or all three from the profile.
+// Mixing them could send the secret of one instance to another.
 func resolve(name string) (profile, error) {
+	fromEnvironment := profile{
+		Issuer:       os.Getenv(issuerVariable),
+		ClientID:     os.Getenv(clientIDVariable),
+		ClientSecret: os.Getenv(clientSecretVariable),
+	}
+	if fromEnvironment != (profile{}) {
+		if !fromEnvironment.complete() {
+			return profile{}, fmt.Errorf("set all of %s, %s and %s, or none to use a profile", issuerVariable, clientIDVariable, clientSecretVariable)
+		}
+		return fromEnvironment, nil
+	}
 	file, err := loadAll()
 	if err != nil {
 		return profile{}, err
 	}
 	stored := file[name]
-	return profile{
-		APIKey:        firstNonEmpty(os.Getenv("CENTARIS_API_KEY"), stored.APIKey),
-		WebhookSecret: firstNonEmpty(os.Getenv("CENTARIS_WEBHOOK_SECRET"), stored.WebhookSecret),
-		BaseURL:       firstNonEmpty(os.Getenv("CENTARIS_BASE_URL"), stored.BaseURL, defaultBaseURL(name)),
-	}, nil
+	switch {
+	case stored.complete():
+		return stored, nil
+	case stored.APIKey != "":
+		return profile{}, fmt.Errorf("profile %s has an API key, which CentarisOne no longer accepts; run centarisone login --profile %s with a client ID and secret", name, name)
+	default:
+		return profile{}, fmt.Errorf("profile %s has no sign-in; run centarisone login --profile %s", name, name)
+	}
 }
 
-func firstNonEmpty(values ...string) string {
-	for _, value := range values {
-		if value != "" {
-			return value
-		}
-	}
-	return ""
-}
-
-func addCredentialFlags(cmd *cobra.Command) {
-	cmd.Flags().String("api-key", "", "Secret API key (sk_test_ or sk_live_)")
-	cmd.Flags().String("webhook-secret", "", "webhook signing secret (whsec_)")
-	cmd.Flags().String("base-url", "", "API base URL")
-}
-
-func runSaveProfile(cmd *cobra.Command, _ []string) error {
-	name := profileName(cmd)
-	file, err := loadAll()
-	if err != nil {
-		return err
-	}
-	current := file[name]
-	if cmd.Flags().Changed("api-key") {
-		current.APIKey, _ = cmd.Flags().GetString("api-key")
-	}
-	if cmd.Flags().Changed("webhook-secret") {
-		current.WebhookSecret, _ = cmd.Flags().GetString("webhook-secret")
-	}
-	if cmd.Flags().Changed("base-url") {
-		current.BaseURL, _ = cmd.Flags().GetString("base-url")
-	} else if current.BaseURL == "" {
-		current.BaseURL = defaultBaseURL(name)
-	}
-	file[name] = current
-	if err := writeAll(file); err != nil {
-		return err
-	}
-	fmt.Fprintf(cmd.OutOrStdout(), "saved profile %s\n", name)
-	return nil
+func (p profile) complete() bool {
+	return p.Issuer != "" && p.ClientID != "" && p.ClientSecret != ""
 }

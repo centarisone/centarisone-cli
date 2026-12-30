@@ -16,20 +16,16 @@ func newRoot() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "centarisone",
 		Short: "CentarisOne command line",
-		Long: `Talk to a CentarisOne API from the terminal.
+		Long: `Work with CentarisOne from the terminal, as a service account.
 
 Profiles are stored in $XDG_CONFIG_HOME/centarisone/config.toml when
 XDG_CONFIG_HOME is set, otherwise in $HOME/.config/centarisone/config.toml.
-The file mode is 0600. Profile local uses http://127.0.0.1:20010.
-Every other profile uses https://api.centarisone.com unless you set a base URL.`,
+The file mode is 0600. CENTARISONE_ISSUER, CENTARISONE_CLIENT_ID and
+CENTARISONE_CLIENT_SECRET together replace the profile.`,
 	}
 	root.PersistentFlags().String("profile", "default", "profile name in the config file")
 	root.AddCommand(
 		newLoginCmd(),
-		newConfigCmd(),
-		newTriggerCmd(),
-		newListenCmd(),
-		newSSOCmd(),
 		newStatusCmd(),
 	)
 	silence(root)

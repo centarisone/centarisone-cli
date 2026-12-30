@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/centarisone/centarisone-go"
 	"github.com/spf13/cobra"
@@ -11,36 +12,32 @@ import (
 func newStatusCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "status",
-		Short: "Print the session for the current API key",
-		Long: `Call GET /v1/auth/session and print the session id and the environment,
-test or live. When the API refuses the key, the command prints the error fields.`,
+		Short: "Check the sign-in of a profile",
+		Long: `Get a token for the service account and check it. Prints the client ID, the
+project number and when the token expires, never the token.`,
+		Args: cobra.NoArgs,
 		RunE: runStatus,
 	}
 }
 
 func runStatus(cmd *cobra.Command, _ []string) error {
-	settings, err := resolve(profileName(cmd))
+	account, err := resolve(profileName(cmd))
 	if err != nil {
 		return err
 	}
-	if settings.APIKey == "" {
-		return fmt.Errorf("api key is missing; set it with centarisone login or CENTARIS_API_KEY")
-	}
-
-	client := centarisone.NewClient(settings.APIKey, centarisone.WithBaseURL(settings.BaseURL))
-	session, err := client.Auth.GetSession(cmd.Context())
+	client, err := serviceClient(account)
 	if err != nil {
-		var apiErr *centarisone.Error
-		if errors.As(err, &apiErr) {
-			param := ""
-			if apiErr.Param != nil {
-				param = *apiErr.Param
-			}
-			return fmt.Errorf("type=%s code=%s message=%s param=%s request_id=%s status=%d",
-				apiErr.Type, apiErr.Code, apiErr.Message, param, apiErr.RequestID, apiErr.HTTPStatusCode)
-		}
 		return err
 	}
-	fmt.Fprintf(cmd.OutOrStdout(), "%s %s\n", session.ID, session.Environment)
+	tokens, err := client.ClientCredentials(cmd.Context())
+	if errors.Is(err, centarisone.ErrInvalidClient) {
+		return fmt.Errorf("CentarisOne refused the client ID or secret: %w", err)
+	}
+	if err != nil {
+		return err
+	}
+	claims := tokens.AccessClaims
+	fmt.Fprintf(cmd.OutOrStdout(), "client_id=%s\nproject_number=%s\nexpires_at=%s\n",
+		claims.ClientID, claims.Audience, claims.ExpiresAt.UTC().Format(time.RFC3339))
 	return nil
 }
