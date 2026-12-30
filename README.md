@@ -69,7 +69,9 @@ release-please opens a release pull request on `main`.
 
 The job `publish` then adds the archives and the checksums file to the draft release and publishes it. Do not publish the draft by hand. Nobody can move or delete a tag.
 
-If the workflow fails:
+If the workflow `release` fails, run it again before you run `publish` again. If the version then has two drafts, delete the empty one.
 
-- If the cause is temporary, run the failed jobs again. Then approve the deployment again.
-- If the code or the workflow has an error, merge a `fix` commit into `main`. Then release the next version.
+If the workflow `publish` fails:
+
+- If the cause is temporary, run the failed jobs again within 30 days. Then approve the deployment again.
+- If the code or the workflow has an error, merge a `fix` commit into `main`. Then release the next version and delete the draft of the failed one.
