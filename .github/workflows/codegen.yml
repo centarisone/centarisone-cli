@@ -1,7 +1,6 @@
 name: codegen
 
 # The OpenAPI hub fans out `openapi-updated` after a contract change.
-# `go get @latest` fails until the Go SDK repository is pushed.
 on:
   repository_dispatch:
     types: [openapi-updated]
