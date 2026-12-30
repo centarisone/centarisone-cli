@@ -32,7 +32,8 @@ centarisone status
 
 `centarisone login` stores the issuer, client ID and client secret in a profile. It sends nothing. The
 secret comes from standard input or from `CENTARISONE_CLIENT_SECRET`. When both hold one and they
-differ, `login` stops. There is no flag for it,
+differ, `login` stops. In a script that sets the variable, add `</dev/null`, because `login` reads
+standard input to its end. There is no flag for it,
 because a flag stays in the history of the shell. The profile `local` uses `http://127.0.0.1:20010`, a
 core on this machine, when `--issuer` is omitted.
 
