@@ -24,7 +24,7 @@ func runStatus(cmd *cobra.Command, _ []string) error {
 		return err
 	}
 	if settings.APIKey == "" {
-		return fmt.Errorf("api key is missing; set it with centaris login or CENTARIS_API_KEY")
+		return fmt.Errorf("api key is missing; set it with centarisone login or CENTARIS_API_KEY")
 	}
 
 	client := centarisone.NewClient(settings.APIKey, centarisone.WithBaseURL(settings.BaseURL))

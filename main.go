@@ -14,7 +14,7 @@ func main() {
 
 func newRoot() *cobra.Command {
 	root := &cobra.Command{
-		Use:   "centaris",
+		Use:   "centarisone",
 		Short: "CentarisOne command line",
 		Long: `Talk to a CentarisOne API from the terminal.
 

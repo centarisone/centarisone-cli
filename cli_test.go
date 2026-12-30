@@ -33,7 +33,7 @@ func TestHelp(t *testing.T) {
 	if err := root.Execute(); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(buf.String(), "centaris") {
+	if !strings.Contains(buf.String(), "centarisone [command]") {
 		t.Fatalf("help = %q", buf.String())
 	}
 }

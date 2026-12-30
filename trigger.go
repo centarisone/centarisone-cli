@@ -49,7 +49,7 @@ func runTrigger(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	if settings.WebhookSecret == "" {
-		return fmt.Errorf("webhook secret is missing; set it with centaris login or CENTARIS_WEBHOOK_SECRET")
+		return fmt.Errorf("webhook secret is missing; set it with centarisone login or CENTARIS_WEBHOOK_SECRET")
 	}
 
 	body, err := fixtureBody(eventType)
@@ -61,7 +61,7 @@ func runTrigger(cmd *cobra.Command, args []string) error {
 
 	req, err := http.NewRequestWithContext(cmd.Context(), http.MethodPost, forwardTo, bytes.NewReader(body))
 	if err != nil {
-		return fmt.Errorf("centaris: trigger request: %w", err)
+		return fmt.Errorf("centarisone: trigger request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set(signatureHeader, header)
@@ -69,7 +69,7 @@ func runTrigger(cmd *cobra.Command, args []string) error {
 	client := &http.Client{Timeout: 15 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
-		return fmt.Errorf("centaris: trigger post: %w", err)
+		return fmt.Errorf("centarisone: trigger post: %w", err)
 	}
 	defer resp.Body.Close()
 	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4<<10))
@@ -107,7 +107,7 @@ func fixtureBody(eventType string) ([]byte, error) {
 		},
 	})
 	if err != nil {
-		return nil, fmt.Errorf("centaris: encode fixture: %w", err)
+		return nil, fmt.Errorf("centarisone: encode fixture: %w", err)
 	}
 	return body, nil
 }

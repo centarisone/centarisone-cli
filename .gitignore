@@ -1,6 +1,6 @@
-# Built CLI. `go build -o centaris .`
-/centaris
-/centaris.exe
+# Built CLI. `go build -o centarisone .`
+/centarisone
+/centarisone.exe
 *.test
 
 # Local specs stay in the working tree.

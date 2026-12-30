@@ -1,6 +1,6 @@
 # CentarisOne CLI
 
-`centaris` talks to the CentarisOne API from a terminal. It uses
+`centarisone` talks to the CentarisOne API from a terminal. It uses
 `github.com/centarisone/centarisone-go`.
 
 ## Status
@@ -23,7 +23,7 @@ Remove that `replace` before `gas push cli`, after `gas push go sdk`.
 
 ## Profiles
 
-`centaris login` and `centaris config set` take `--api-key`, `--webhook-secret`,
+`centarisone login` and `centarisone config set` take `--api-key`, `--webhook-secret`,
 `--base-url`, and `--profile`. They write those values into the config file.
 Tests and scripts pass flags. The commands do not open a terminal prompt.
 
@@ -42,23 +42,23 @@ Environment variables override the file: `CENTARIS_API_KEY`,
 `CENTARIS_BASE_URL`, `CENTARIS_WEBHOOK_SECRET`.
 
 ```sh
-centaris login --profile local --api-key sk_test_example --webhook-secret whsec_example
-centaris config set --profile default --base-url https://api.centarisone.com
+centarisone login --profile local --api-key sk_test_example --webhook-secret whsec_example
+centarisone config set --profile default --base-url https://api.centarisone.com
 ```
 
 ## Commands
 
-`centaris status` calls `Auth.GetSession` and prints the session id
+`centarisone status` calls `Auth.GetSession` and prints the session id
 and the environment, `test` or `live`.
 An API error prints the `centarisone.Error` fields (`type`, `code`, `message`,
 `param`, `request_id`, `status`).
 
-`centaris trigger <event_type> --forward-to <url>` POSTs a fixture event.
+`centarisone trigger <event_type> --forward-to <url>` POSTs a fixture event.
 V1 types are `session.created` and `session.revoked`. The body has `id`,
 `type`, and `data` (a session object). The `Centaris-Signature` header is
 `t=<unix>,v1=<hex>`, HMAC-SHA256 of `<unix>.<raw body>` with the webhook secret.
 
-`centaris listen` and `centaris sso verify-token` wait for hub paths. The hub
+`centarisone listen` and `centarisone sso verify-token` wait for hub paths. The hub
 has no event stream, and the Go SDK and hub have no SSO JWT verify. Both
 commands exit non-zero. `listen` returns before any network call.
 `verify-token` returns before it reads the token.
@@ -67,12 +67,12 @@ commands exit non-zero. `listen` returns before any network call.
 
 ```sh
 go test ./...
-go build -o centaris .
-./centaris --help
+go build -o centarisone .
+./centarisone --help
 ```
 
 `.github/workflows/codegen.yml` updates the Go SDK on an `openapi-updated`
 dispatch. Do not run it until `gas push go sdk`: `go get @latest` fails while
 that GitHub repository is empty. `.github/workflows/release.yml` is release-please
-(`go`, minor bumps before 1.0). `.goreleaser.yml` builds `centaris` for linux,
+(`go`, minor bumps before 1.0). `.goreleaser.yml` builds `centarisone` for linux,
 darwin (amd64 and arm64), and windows. Those files are not run from this checkout.
