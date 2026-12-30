@@ -5,3 +5,6 @@
 
 # Local specs stay in the working tree.
 /docs/specs/
+
+# Output of GoReleaser.
+/dist/

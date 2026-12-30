@@ -56,4 +56,20 @@ go build -o centarisone .
 `.github/workflows/codegen.yml` updates the Go SDK on an `openapi-updated`
 dispatch. `.github/workflows/release.yml` is release-please
 (`go`, minor bumps before 1.0). `.goreleaser.yml` builds `centarisone` for linux,
-darwin (amd64 and arm64), and windows. Those files are not run from this checkout.
+darwin and windows, each for amd64 and arm64. See [Release](#release).
+
+## Release
+
+release-please opens a release pull request on `main`.
+
+1. Read the release pull request.
+2. Merge the release pull request. release-please then makes the tag `v<version>` and a draft release.
+3. Wait until the job `build` of the workflow `.github/workflows/publish.yml` passes.
+4. Approve the deployment to the environment `release` within 30 days.
+
+The job `publish` then adds the archives and the checksums file to the draft release and publishes it. Do not publish the draft by hand. Nobody can move or delete a tag.
+
+If the workflow fails:
+
+- If the cause is temporary, run the failed jobs again. Then approve the deployment again.
+- If the code or the workflow has an error, merge a `fix` commit into `main`. Then release the next version.
